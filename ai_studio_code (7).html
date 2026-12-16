@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام عروض الأسعار الاحترافي - شركة فولكو | Folco Company</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+    <!-- Google Fonts (Cairo & Tajawal) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <!-- PDF Libraries (html2canvas + jsPDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+
+    <!-- Dynamic Theme Styles -->
+    <style id="dynamic-theme-style">
+        .theme-bg-primary { background-color: #be123c !important; }
+        .theme-bg-primary-hover:hover { background-color: #9f1239 !important; }
+        .theme-bg-dark { background-color: #0f172a !important; }
+        .theme-bg-soft { background-color: #fff1f2 !important; }
+        .theme-text-primary { color: #be123c !important; }
+        .theme-border-primary { border-color: #be123c !important; }
+        .theme-border-soft { border-color: #fecdd3 !important; }
+        .theme-border-dark { border-color: #0f172a !important; }
+    </style>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #e2e8f0;
+            color: #000000;
+            font-weight: 700;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: geometricPrecision;
+        }
+
+        /* Crisp, bold, engraved, high-contrast typography */
+        .crisp-text {
+            color: #000000;
+            font-weight: 900;
+            text-shadow: 0.25px 0 0 currentColor, -0.2px 0 0 currentColor;
+        }
+
+        /* Sharp, thick, engraved, well-spaced numbers without sticking together */
+        .font-mono,
+        .editable-field.font-mono {
+            font-family: 'Cairo', 'Tajawal', sans-serif !important;
+            font-variant-numeric: tabular-nums !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.05em !important;
+            text-shadow: 0.3px 0 0 currentColor, -0.25px 0 0 currentColor;
+        }
+
+        /* Dedicated clean spacing for IBAN */
+        .iban-number,
+        .editable-field.iban-number {
+            font-family: 'Cairo', 'Tajawal', sans-serif !important;
+            font-variant-numeric: tabular-nums !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.09em !important;
+            white-space: nowrap;
+            text-shadow: 0.3px 0 0 currentColor, -0.25px 0 0 currentColor;
+        }
+
+        .a4-page {
+            width: 210mm;
+            min-height: 295mm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            font-weight: 800;
+            text-shadow: 0.15px 0 0 currentColor;
+        }
+
+        .watermark-bg {
+            background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+
+        .editable-field {
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+            letter-spacing: normal;
+        }
+
+        .editable-field:hover {
+            background-color: rgba(224, 242, 254, 0.55);
+            border-radius: 4px;
+        }
+
+        .editable-field:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.25);
+            border-radius: 4px;
+        }
+
+        .clean-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .pdf-only-span {
+            display: none;
+        }
+
+        .pdf-export-mode {
+            width: 210mm !important;
+            min-height: 297mm !important;
+            height: auto !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        .pdf-export-mode .no-print,
+        .pdf-export-mode .action-col,
+        .pdf-export-mode .screen-only-input {
+            display: none !important;
+        }
+
+        .pdf-export-mode .pdf-only-span {
+            display: inline-block !important;
+        }
+
+        .pdf-export-mode * {
+            font-feature-settings: "liga" 1, "calt" 1 !important;
+        }
+
+        .pdf-export-mode .editable-field {
+            letter-spacing: normal !important;
+        }
+
+        .pdf-export-mode .font-mono,
+        .pdf-export-mode .editable-field.font-mono {
+            letter-spacing: 0.05em !important;
+        }
+
+        .pdf-export-mode .iban-number,
+        .pdf-export-mode .editable-field.iban-number {
+            letter-spacing: 0.09em !important;
+        }
+
+        .color-swatch {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .color-swatch:hover {
+            transform: scale(1.15);
+        }
+        .color-swatch.active {
+            box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+            transform: scale(1.12);
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                width: 210mm !important;
+                background-color: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+            }
+            .no-print, .action-col, .screen-only-input {
+                display: none !important;
+            }
+            .pdf-only-span {
+                display: inline-block !important;
+            }
+            #print-main {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: none !important;
+                width: 210mm !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                height: 296mm !important;
+                min-height: 296mm !important;
+                max-height: 296mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .a4-page:last-of-type {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .editable-field:hover, .editable-field:focus {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="logo-upload-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+    <input type="file" id="door-photo-input" accept="image/*" class="hidden" onchange="handleDoorPhotoUpload(event)">
+
+    <!-- Top Action & Color Palette Toolbar -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-xl border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap justify-between items-center gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="theme-bg-primary p-2 rounded-lg text-white shadow">
+                    <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight">نظام عروض الأسعار - شركة فولكو</h1>
+                    <p class="text-[11px] text-slate-400">صفحتين A4 متناسقتين • طباعة وتحميل PDF مباشر</p>
+                </div>
+            </div>
+
+            <!-- Theme Colors Selector -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="text-[11px] text-slate-300 font-semibold ml-1">ألوان PDF:</span>
+                <div id="color-swatches" class="flex items-center gap-2"></div>
+                <label class="flex items-center gap-1 cursor-pointer mr-1 pr-2 border-r border-slate-700" title="اختيار لون مخصص">
+                    <input type="color" id="custom-color-picker" value="#be123c" oninput="applyCustomColor(this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                    <span class="text-[10px] text-slate-300">مخصص</span>
+                </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="document.getElementById('logo-upload-input').click()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold rounded-lg flex items-center gap-1.5 border border-slate-700 transition">
+                    <i class="fa-solid fa-image theme-text-primary"></i>
+                    <span>شعار الشركة</span>
+                </button>
+
+                <button id="remove-logo-btn" onclick="resetLogo()" class="hidden px-2.5 py-1.5 bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-semibold rounded-lg flex items-center gap-1 border border-rose-800 transition" title="إزالة الشعار المرفوع">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <button onclick="addNewRow()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold rounded-lg flex items-center gap-1.5 border border-slate-700 transition">
+                    <i class="fa-solid fa-plus theme-text-primary"></i>
+                    <span>إضافة بند</span>
+                </button>
+
+                <button onclick="printQuotation()" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 border border-slate-500 shadow transition">
+                    <i class="fa-solid fa-print"></i>
+                    <span>طباعة</span>
+                </button>
+
+                <button id="pdf-btn" onclick="exportToPDF()" class="px-5 py-1.5 theme-bg-primary theme-bg-primary-hover text-white text-xs font-bold rounded-lg shadow-md flex items-center gap-2 transition transform active:scale-95">
+                    <i class="fa-solid fa-file-pdf text-sm"></i>
+                    <span id="pdf-btn-text">حفظ / تحميل PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 2-Page Container -->
+    <main id="print-main" class="max-w-5xl mx-auto my-5 px-2 sm:px-4 overflow-x-auto space-y-6">
+
+        <!-- ==================== PAGE 1: QUOTATION ==================== -->
+        <section id="page-1" class="a4-page shadow-2xl border border-slate-300">
+            <div class="absolute inset-0 watermark-bg opacity-20 pointer-events-none"></div>
+
+            <!-- Top Decorative Strip -->
+            <div class="relative z-10 h-2 w-full flex">
+                <div class="w-2/3 theme-bg-dark"></div>
+                <div class="w-1/3 theme-bg-primary"></div>
+            </div>
+
+            <!-- Page 1 Inner Content -->
+            <div class="relative z-10 px-7 pt-5 pb-5 flex-1 flex flex-col justify-between">
+                <div>
+                    <!-- Top Header & Branding Section -->
+                    <div class="border-b-2 theme-border-primary pb-3.5 mb-4">
+                        <div class="grid grid-cols-3 gap-4 items-center">
+                            <!-- Arabic Company Info -->
+                            <div class="text-right space-y-1">
+                                <h2 id="editable-company-ar" contenteditable="true" class="editable-field crisp-text text-xl font-black text-black leading-snug">شركة فولكو</h2>
+                                <div class="text-[12px] text-black font-black space-y-0.5 pt-0.5">
+                                    <p contenteditable="true" class="editable-field crisp-text">المملكة العربية السعودية</p>
+                                    <p>السجل التجاري: <span id="editable-cr" contenteditable="true" class="editable-field font-black text-black font-mono text-[13px]">7036969645</span></p>
+                                    <p>الرقم الضريبي: <span id="editable-vat-no" contenteditable="true" class="editable-field font-black text-black font-mono text-[13px]">314261120500003</span></p>
+                                </div>
+                            </div>
+
+                            <!-- Center Logo & Quotation Badge -->
+                            <div class="flex flex-col items-center justify-center text-center">
+                                <div onclick="document.getElementById('logo-upload-input').click()" title="اضغط لرفع صورة شعار الشركة" class="cursor-pointer w-28 h-16 mb-2 flex items-center justify-center bg-white rounded-xl border-2 theme-border-soft shadow-sm overflow-hidden p-1">
+                                    <svg class="company-default-svg w-10 h-10 theme-text-primary" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M10 54V22L32 10L54 22V54H38V34H26V54H10Z" fill="currentColor" opacity="0.16"/>
+                                        <path d="M10 54V22L32 10L54 22V54H38V34H26V54H10Z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M18 26H46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                                    </svg>
+                                    <img src="" alt="شعار شركة فولكو" class="company-logo-img hidden max-w-full max-h-full w-auto h-auto object-contain block">
+                                </div>
+
+                                <div class="theme-bg-dark text-white px-7 py-1.5 rounded-lg shadow-sm border-b-4 theme-border-primary min-w-[165px]">
+                                    <h3 contenteditable="true" class="editable-field text-base font-black text-white leading-tight">عرض سعر</h3>
+                                    <p contenteditable="true" class="editable-field text-[10px] text-slate-200 uppercase font-black font-sans" style="letter-spacing: 0.12em;">Quotation</p>
+                                </div>
+                            </div>
+
+                            <!-- English Company Info -->
+                            <div class="text-left font-sans space-y-1" dir="ltr">
+                                <h2 id="editable-company-en" contenteditable="true" class="editable-field crisp-text text-lg font-black text-black leading-snug">Folco Company</h2>
+                                <div class="text-[12px] text-black font-black space-y-0.5 pt-0.5">
+                                    <p contenteditable="true" class="editable-field crisp-text">Kingdom of Saudi Arabia</p>
+                                    <p>C.R : <span contenteditable="true" class="editable-field font-black text-black font-mono text-[13px]">7036969645</span></p>
+                                    <p>VAT No : <span contenteditable="true" class="editable-field font-black text-black font-mono text-[13px]">314261120500003</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Offer Details Grid -->
+                    <div class="grid grid-cols-12 gap-3.5 mb-4">
+                        <div class="col-span-7 border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm">
+                            <div class="theme-bg-primary text-white text-[12px] font-black px-3 py-1.5 flex justify-between items-center">
+                                <span>بيانات العميل</span>
+                                <span class="font-sans text-[10.5px]">Client Details</span>
+                            </div>
+                            <div class="p-2.5 space-y-1.5 text-[12px]">
+                                <div class="flex items-center gap-2">
+                                    <span class="min-w-[74px] text-black font-black">اسم العميل:</span>
+                                    <span id="client-name" contenteditable="true" class="editable-field crisp-text flex-1 font-black text-black py-0.5 px-1.5 border-b border-dashed border-slate-400 min-h-[22px]"></span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="min-w-[74px] text-black font-black">العنوان:</span>
+                                    <span id="client-address" contenteditable="true" class="editable-field crisp-text flex-1 font-black text-black py-0.5 px-1.5 border-b border-dashed border-slate-400">الدمام</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="min-w-[74px] text-black font-black">رقم الجوال:</span>
+                                    <span id="client-phone" contenteditable="true" class="editable-field crisp-text flex-1 font-black text-black py-0.5 px-1.5 border-b border-dashed border-slate-400 text-right font-mono text-[13px] min-h-[22px]" dir="ltr"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-span-5 border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm">
+                            <div class="theme-bg-dark text-white text-[12px] font-black px-3 py-1.5 flex justify-between items-center">
+                                <span>معلومات العرض</span>
+                                <span class="font-sans text-[10.5px]">Quotation Info</span>
+                            </div>
+                            <div class="p-2.5 space-y-1.5 text-[12px]">
+                                <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1">
+                                    <span class="text-black font-black">رقم العرض:</span>
+                                    <span id="quote-number" contenteditable="true" class="editable-field text-[13.5px] font-black theme-text-primary px-1.5 font-mono">QTE9</span>
+                                </div>
+                                <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1">
+                                    <span class="text-black font-black">تاريخ الإصدار:</span>
+                                    <div>
+                                        <input type="date" id="quote-date" onchange="syncDateMirror()" class="screen-only-input editable-field text-[13px] font-black text-black bg-transparent text-left cursor-pointer outline-none font-mono">
+                                        <span id="quote-date-mirror" class="pdf-only-span text-[13px] font-black text-black font-mono"></span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-black font-black">صلاحية العرض:</span>
+                                    <span contenteditable="true" class="editable-field crisp-text text-[12px] font-black text-black px-1.5">7 أيام من تاريخه</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table Section -->
+                    <div class="mb-4 rounded-lg border-2 border-slate-500 shadow-sm overflow-hidden">
+                        <table class="w-full text-[12px] text-right border-collapse">
+                            <thead>
+                                <tr class="theme-bg-dark text-white text-center font-black">
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-8">م</th>
+                                    <th class="py-2 px-2 border-l border-slate-700">الوصف <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Description</span></th>
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-14">الكمية <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Qty</span></th>
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-44">المقاس <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Size</span></th>
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-20">السعر/الوحدة <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Unit Price</span></th>
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-20">الخاضع للضريبة <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Taxable</span></th>
+                                    <th class="py-2 px-1.5 border-l border-slate-700 w-20 theme-bg-primary text-white">الضريبة 15% <span class="text-[9.5px] font-bold text-white/95 block font-sans">VAT 15%</span></th>
+                                    <th class="py-2 px-1.5 w-20">المجموع <span class="text-[9.5px] font-bold text-slate-300 block font-sans">Total</span></th>
+                                    <th class="py-2 px-1 border-r border-slate-700 w-7 no-print action-col"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-tbody" class="divide-y divide-slate-300 bg-white">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bank Account Details & Financial Totals -->
+                    <div class="grid grid-cols-12 gap-3.5 items-stretch mb-4">
+                        <div class="col-span-7 border-2 border-slate-900 rounded-lg p-3 bg-slate-50 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center gap-2 border-b-2 border-slate-300 pb-1.5 mb-2">
+                                <i class="fa-solid fa-building-columns theme-text-primary text-sm"></i>
+                                <h4 class="crisp-text font-black text-xs text-black">بيانات الحساب البنكي للتحويل (Bank Transfer Details)</h4>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 text-[11.5px]">
+                                <div class="col-span-6 bg-white border-2 border-slate-400 rounded-md px-2.5 py-1.5 shadow-sm">
+                                    <span class="text-slate-900 font-black block text-[10px] mb-0.5">اسم البنك / Bank Name:</span>
+                                    <span contenteditable="true" class="editable-field crisp-text font-black text-black font-sans text-[12px] block" dir="ltr">SNB - Saudi National Bank</span>
+                                </div>
+                                <div class="col-span-6 bg-white border-2 border-slate-400 rounded-md px-2.5 py-1.5 shadow-sm">
+                                    <span class="text-slate-900 font-black block text-[10px] mb-0.5">اسم المستفيد / Account Name:</span>
+                                    <span contenteditable="true" class="editable-field crisp-text font-black text-black text-[12.5px] block">شركة فولكو</span>
+                                </div>
+                                <div class="col-span-8 bg-white border-2 border-slate-400 rounded-md px-2.5 py-1.5 shadow-sm">
+                                    <span class="text-slate-900 font-black block text-[10px] mb-0.5">رقم الآيبان / IBAN:</span>
+                                    <span contenteditable="true" class="editable-field iban-number font-black text-black text-[12px] block" dir="ltr">SA7820000003137304049940</span>
+                                </div>
+                                <div class="col-span-4 bg-white border-2 border-slate-400 rounded-md px-2.5 py-1.5 shadow-sm">
+                                    <span class="text-slate-900 font-black block text-[10px] mb-0.5">رمز السويفت / SWIFT:</span>
+                                    <span contenteditable="true" class="editable-field font-mono font-black theme-text-primary text-[13px] block" dir="ltr">RIBLSARI</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-span-5 border-2 theme-border-dark rounded-lg overflow-hidden shadow-sm flex flex-col justify-between bg-white">
+                            <div class="theme-bg-dark text-white px-3 py-2.5 text-xs font-black flex justify-between items-center">
+                                <span>المجموع الفرعي:</span>
+                                <div class="text-left font-mono text-[14px]" dir="ltr">
+                                    <span id="subtotal-val" class="font-black">0.00</span> <span class="text-[10.5px] text-slate-200 font-bold">SAR</span>
+                                </div>
+                            </div>
+                            <div class="theme-bg-soft theme-text-primary px-3 py-2.5 text-xs font-black flex justify-between items-center border-t-2 border-b-2 theme-border-soft">
+                                <span>ضريبة القيمة المضافة (15%):</span>
+                                <div class="text-left font-mono text-[14px]" dir="ltr">
+                                    <span id="vat-val" class="font-black">0.00</span> <span class="text-[10.5px] font-bold">SAR</span>
+                                </div>
+                            </div>
+                            <div class="theme-bg-primary text-white px-3 py-3 text-[13px] font-black flex justify-between items-center">
+                                <span>المجموع الكلي:</span>
+                                <div class="text-left font-mono text-[16px]" dir="ltr">
+                                    <span id="grand-total-val">0.00</span> <span class="text-[11px]">SAR</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms & Specs (Fully Editable) -->
+                    <div class="border-2 border-slate-400 rounded-lg p-3 bg-white shadow-sm mb-3 text-[10.5px]">
+                        <div class="flex items-center gap-1.5 border-b border-slate-300 pb-1.5 mb-2">
+                            <i class="fa-solid fa-shield-halved theme-text-primary text-xs"></i>
+                            <h4 contenteditable="true" class="editable-field crisp-text font-black text-[12px] text-black px-1">الشروط العامة ومواصفات الجودة</h4>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-black font-extrabold leading-relaxed">
+                            <ul contenteditable="true" class="editable-field space-y-1 list-disc list-inside p-1">
+                                <li><strong class="font-black text-black">الضمان الشامل:</strong> ضمان 2 سنة من تاريخ التركيب.</li>
+                                <li><strong class="font-black text-black">الضمان لا يشمل</strong> سوء الاستخدام والعوامل الجوية والتلاعب في المنتج من أي جهات خارجية.</li>
+                                <li><strong class="font-black text-black">خدمة الصيانة:</strong> صيانة دورية مجانية خلال فترة الضمان عند الطلب.</li>
+                            </ul>
+                            <ul contenteditable="true" class="editable-field space-y-1 list-disc list-inside p-1">
+                                <li><strong class="font-black text-black">شروط الدفع:</strong> 50% دفعة مقدمة عند التعميد، و50% بعد إتمام التركيب.</li>
+                                <li><strong class="font-black text-black">صلاحية العرض:</strong> العرض سارٍ لمدة 7 أيام من تاريخه.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thank You & Footer -->
+                <div class="mt-auto space-y-2.5">
+                    <div class="theme-bg-soft border-r-4 theme-border-primary px-3 py-2 rounded-l text-black text-[11.5px] font-black text-center">
+                        <span contenteditable="true" class="editable-field crisp-text">شكراً لثقتكم بشركة فولكو، ونسعد دائماً بخدمتكم وتقديم أعلى معايير الجودة والأمان لأعمالكم.</span>
+                    </div>
+
+                    <div class="theme-bg-dark text-white rounded-lg px-4 py-2 text-[11px] font-black flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full theme-bg-primary inline-block"></span>
+                            <span contenteditable="true" class="editable-field">المملكة العربية السعودية - المنطقة الشرقية</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 font-mono text-[12.5px]" dir="ltr">
+                            <i class="fa-solid fa-phone theme-text-primary text-[10px]"></i>
+                            <span contenteditable="true" class="editable-field">504991022</span>
+                            <span>-</span>
+                            <span contenteditable="true" class="editable-field">557918658</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 font-mono text-[12px]" dir="ltr">
+                            <i class="fa-solid fa-envelope theme-text-primary text-[10px]"></i>
+                            <span contenteditable="true" class="editable-field">info@folco.sa</span>
+                        </div>
+                        <div class="text-[10.5px] text-slate-200 font-bold">صفحة 1 من 2</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE 2: FOLCO COMPANY PROFILE & DOORS SHOWCASE ==================== -->
+        <section id="page-2" class="a4-page shadow-2xl border border-slate-300">
+            <div class="absolute inset-0 watermark-bg opacity-20 pointer-events-none"></div>
+
+            <!-- Page 2 Distinct Top Banner -->
+            <div class="relative z-10 theme-bg-dark text-white px-7 py-2.5 border-b-4 theme-border-primary flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div onclick="document.getElementById('logo-upload-input').click()" title="اضغط لرفع صورة شعار الشركة" class="cursor-pointer w-20 h-14 flex items-center justify-center bg-white rounded-xl border-2 theme-border-soft shadow overflow-hidden p-1">
+                        <svg class="company-default-svg w-8 h-8 theme-text-primary" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 54V22L32 10L54 22V54H38V34H26V54H10Z" fill="currentColor" opacity="0.16"/>
+                            <path d="M10 54V22L32 10L54 22V54H38V34H26V54H10Z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M18 26H46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <img src="" alt="شعار شركة فولكو" class="company-logo-img hidden max-w-full max-h-full w-auto h-auto object-contain block">
+                    </div>
+                    <div>
+                        <h2 contenteditable="true" class="editable-field text-lg font-black text-white leading-tight">شركة فولكو – حلول متكاملة للأبواب والأنظمة الأوتوماتيكية</h2>
+                        <p contenteditable="true" class="editable-field text-[11px] text-slate-200 font-extrabold mt-0.5">التوريد • التصنيع • التركيب • الصيانة وقطع الغيار</p>
+                    </div>
+                </div>
+
+                <div class="text-left font-sans shrink-0" dir="ltr">
+                    <div class="theme-bg-primary text-white px-3.5 py-1 rounded-lg text-[11px] font-black">Folco Company</div>
+                    <p class="text-[11.5px] text-slate-200 font-mono font-black mt-1">C.R: 7036969645</p>
+                </div>
+            </div>
+
+            <!-- Page 2 Inner Content -->
+            <div class="relative z-10 px-7 pt-3 pb-3.5 flex-1 flex flex-col justify-between">
+                <div class="space-y-2">
+
+                    <!-- Intro Box -->
+                    <div class="border-r-4 theme-border-primary theme-bg-soft rounded-l-lg px-4 py-1.5 shadow-sm">
+                        <p contenteditable="true" class="editable-field crisp-text text-[11px] font-black text-black leading-relaxed">
+                            في شركة فولكو نتميز بتقديم مجموعة متكاملة من حلول الأبواب الأوتوماتيكية والحديدية والزجاجية، حيث نوفر لعملائنا أحدث التصاميم وأفضل الخامات، مع خدمات التوريد والتصنيع والتركيب والصيانة بأعلى معايير الجودة والاحترافية.
+                        </p>
+                    </div>
+
+                    <!-- Doors & Iron Gates Visual Showcase (15 Cards: 3 Rows x 5 Cards) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="crisp-text text-xs font-black text-black flex items-center gap-1.5">
+                                <i class="fa-solid fa-door-open theme-text-primary"></i>
+                                <span>نماذج من الأبواب الزجاجية والحديدية والأوتوماتيكية التي نقدمها</span>
+                            </h3>
+                            <span class="no-print text-[10px] text-slate-600 font-bold">اضغط على أي صورة لاستبدالها بصورة من جهازك</span>
+                        </div>
+
+                        <!-- Row 1: 5 Automatic & Industrial Doors -->
+                        <div class="grid grid-cols-5 gap-2">
+                            <!-- Door 1 -->
+                            <div onclick="triggerDoorPhoto(0)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="8" y="6" width="84" height="10" rx="2" fill="#1e293b"/>
+                                        <rect x="44" y="9" width="12" height="3.5" rx="1.5" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="10" y="16" width="80" height="62" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                                        <rect x="12" y="18" width="17" height="58" fill="#bae6fd" opacity="0.75"/>
+                                        <rect x="71" y="18" width="17" height="58" fill="#bae6fd" opacity="0.75"/>
+                                        <rect x="29" y="18" width="21" height="58" fill="#7dd3fc" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="50" y="18" width="21" height="58" fill="#7dd3fc" stroke="#334155" stroke-width="1.5"/>
+                                        <path d="M33 24L45 38M54 24L66 38" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                                        <path d="M34 48H24M24 48L27 45M24 48L27 51" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M66 48H76M76 48L73 45M76 48L73 51" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <line x1="6" y1="78" x2="94" y2="78" stroke="#475569" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب أوتوماتيكية منزلقة" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب منزلقة أوتوماتيكية</div>
+                            </div>
+
+                            <!-- Door 2 -->
+                            <div onclick="triggerDoorPhoto(1)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 18C12 11 88 11 88 18H12Z" fill="#1e293b"/>
+                                        <rect x="12" y="18" width="76" height="5" fill="#334155"/>
+                                        <rect x="14" y="23" width="72" height="54" rx="2" fill="#e0f2fe" stroke="#334155" stroke-width="2"/>
+                                        <rect x="20" y="25" width="16" height="50" fill="#bae6fd" stroke="#475569" stroke-width="1.2"/>
+                                        <rect x="64" y="25" width="16" height="50" fill="#bae6fd" stroke="#475569" stroke-width="1.2"/>
+                                        <rect x="48" y="23" width="4" height="54" fill="#0f172a"/>
+                                        <rect x="37" y="25" width="26" height="50" fill="#38bdf8" opacity="0.35" stroke="#1e293b" stroke-width="1.4"/>
+                                        <path d="M35 66C44 71 56 71 65 66" class="theme-text-primary" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                        <line x1="6" y1="77" x2="94" y2="77" stroke="#475569" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب دوارة أوتوماتيكية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب دوارة أوتوماتيكية</div>
+                            </div>
+
+                            <!-- Door 3 -->
+                            <div onclick="triggerDoorPhoto(2)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="12" y="8" width="76" height="14" rx="2" fill="#1e293b"/>
+                                        <circle cx="80" cy="15" r="2.5" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="14" y="22" width="5" height="56" fill="#475569"/>
+                                        <rect x="81" y="22" width="5" height="56" fill="#475569"/>
+                                        <rect x="19" y="22" width="62" height="7" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="29" width="62" height="7" fill="#94a3b8" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="36" width="62" height="7" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="43" width="62" height="7" fill="#94a3b8" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="50" width="62" height="7" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="57" width="62" height="7" fill="#94a3b8" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="64" width="62" height="7" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8"/>
+                                        <rect x="19" y="71" width="62" height="6" fill="#1e293b"/>
+                                        <line x1="6" y1="78" x2="94" y2="78" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب رول شتر" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب رول شتر</div>
+                            </div>
+
+                            <!-- Door 4 -->
+                            <div onclick="triggerDoorPhoto(3)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="8" y="8" width="84" height="70" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                        <rect x="15" y="15" width="70" height="62" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+                                        <rect x="19" y="18" width="13" height="7" rx="1" fill="#38bdf8" stroke="#334155" stroke-width="1"/>
+                                        <rect x="35" y="18" width="13" height="7" rx="1" fill="#38bdf8" stroke="#334155" stroke-width="1"/>
+                                        <rect x="52" y="18" width="13" height="7" rx="1" fill="#38bdf8" stroke="#334155" stroke-width="1"/>
+                                        <rect x="68" y="18" width="13" height="7" rx="1" fill="#38bdf8" stroke="#334155" stroke-width="1"/>
+                                        <rect x="18" y="29" width="64" height="12" rx="1" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+                                        <rect x="18" y="45" width="64" height="12" rx="1" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+                                        <rect x="18" y="61" width="64" height="12" rx="1" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+                                        <circle cx="88" cy="14" r="2.5" class="theme-text-primary" fill="currentColor"/>
+                                    </svg>
+                                    <img src="" alt="أبواب جراجات أوتوماتيكية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب جراجات أوتوماتيكية</div>
+                            </div>
+
+                            <!-- Door 5 -->
+                            <div onclick="triggerDoorPhoto(4)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="24" y="8" width="52" height="70" fill="#1e293b"/>
+                                        <rect x="29" y="12" width="42" height="66" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+                                        <rect x="52" y="18" width="12" height="22" rx="1" fill="#bae6fd" stroke="#0f172a" stroke-width="1.5"/>
+                                        <path d="M52 25L64 25M52 33L64 33M58 18L58 40" stroke="#475569" stroke-width="0.8"/>
+                                        <rect x="33" y="47" width="34" height="5" rx="1.5" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="26" y="18" width="3" height="7" fill="#cbd5e1"/>
+                                        <rect x="26" y="42" width="3" height="7" fill="#cbd5e1"/>
+                                        <rect x="26" y="65" width="3" height="7" fill="#cbd5e1"/>
+                                        <line x1="16" y1="78" x2="84" y2="78" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب حديدية ومقاومة للحريق" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب مقاومة للحريق</div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: 5 Iron Gates & Glass/Factory Doors -->
+                        <div class="grid grid-cols-5 gap-2 mt-1.5">
+                            <!-- Door 6 -->
+                            <div onclick="triggerDoorPhoto(5)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="6" y="14" width="11" height="62" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="83" y="14" width="11" height="62" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="17" y="22" width="66" height="50" fill="#e2e8f0" opacity="0.4" stroke="#0f172a" stroke-width="2.2"/>
+                                        <path d="M25 18V72M33 18V72M41 18V72M49 18V72M57 18V72M65 18V72M73 18V72" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                                        <rect x="17" y="42" width="66" height="8" fill="#1e293b"/>
+                                        <circle cx="29" cy="46" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <circle cx="45" cy="46" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <circle cx="61" cy="46" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <circle cx="75" cy="46" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="70" y="61" width="12" height="13" rx="1.5" fill="#0f172a"/>
+                                        <circle cx="76" cy="66" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2.5"/>
+                                    </svg>
+                                    <img src="" alt="بوابات حديدية سحاب" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">بوابات حديدية سحاب</div>
+                            </div>
+
+                            <!-- Door 7 -->
+                            <div onclick="triggerDoorPhoto(6)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="6" y="16" width="11" height="60" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="4" y="13" width="15" height="4" fill="#475569"/>
+                                        <rect x="83" y="16" width="11" height="60" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="81" y="13" width="15" height="4" fill="#475569"/>
+                                        <path d="M17 26C32 10 49 14 49 22V74H17V26Z" fill="#cbd5e1" opacity="0.3" stroke="#0f172a" stroke-width="2.2"/>
+                                        <path d="M83 26C68 10 51 14 51 22V74H83V26Z" fill="#cbd5e1" opacity="0.3" stroke="#0f172a" stroke-width="2.2"/>
+                                        <path d="M24 22V74M31 19V74M38 18V74M44 19V74M56 19V74M62 18V74M69 19V74M76 22V74" stroke="#1e293b" stroke-width="1.8"/>
+                                        <rect x="17" y="54" width="32" height="20" fill="#334155"/>
+                                        <rect x="51" y="54" width="32" height="20" fill="#334155"/>
+                                        <circle cx="33" cy="64" r="4" class="theme-text-primary" fill="currentColor"/>
+                                        <circle cx="67" cy="64" r="4" class="theme-text-primary" fill="currentColor"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="بوابات حديدية مفصلية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">بوابات حديد مفصلية فخمة</div>
+                            </div>
+
+                            <!-- Door 8 -->
+                            <div onclick="triggerDoorPhoto(7)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="10" y="10" width="80" height="66" fill="#e0f2fe" stroke="#475569" stroke-width="1.5"/>
+                                        <line x1="10" y1="24" x2="90" y2="24" stroke="#475569" stroke-width="1.5"/>
+                                        <rect x="24" y="24" width="26" height="52" fill="#7dd3fc" opacity="0.65" stroke="#0284c7" stroke-width="1"/>
+                                        <rect x="50" y="24" width="26" height="52" fill="#7dd3fc" opacity="0.65" stroke="#0284c7" stroke-width="1"/>
+                                        <rect x="24" y="24" width="6" height="4" fill="#334155"/>
+                                        <rect x="70" y="24" width="6" height="4" fill="#334155"/>
+                                        <rect x="24" y="72" width="6" height="4" fill="#334155"/>
+                                        <rect x="70" y="72" width="6" height="4" fill="#334155"/>
+                                        <rect x="44" y="36" width="2.5" height="24" rx="1" fill="#0f172a"/>
+                                        <rect x="53.5" y="36" width="2.5" height="24" rx="1" fill="#0f172a"/>
+                                        <path d="M29 30L42 46M55 30L68 46" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+                                        <line x1="6" y1="76" x2="94" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب زجاجية سيكوريت" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب زجاج سيكوريت</div>
+                            </div>
+
+                            <!-- Door 9 -->
+                            <div onclick="triggerDoorPhoto(8)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="18" y="8" width="64" height="68" fill="#0f172a"/>
+                                        <rect x="22" y="12" width="38" height="64" fill="#334155" stroke="#1e293b" stroke-width="1"/>
+                                        <rect x="62" y="12" width="16" height="64" fill="#1e293b"/>
+                                        <path d="M65 18L75 26L65 34L75 42L65 50L75 58L65 66" class="theme-text-primary" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M75 18L65 26L75 34L65 42L75 50L65 58L75 66" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <line x1="22" y1="28" x2="60" y2="28" stroke="#64748b" stroke-width="1.2"/>
+                                        <line x1="22" y1="44" x2="60" y2="44" stroke="#64748b" stroke-width="1.2"/>
+                                        <line x1="22" y1="60" x2="60" y2="60" stroke="#64748b" stroke-width="1.2"/>
+                                        <rect x="53" y="30" width="3" height="28" rx="1.5" fill="#e2e8f0"/>
+                                        <line x1="12" y1="76" x2="88" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب حديد قص ليزر" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب حديد قص ليزر</div>
+                            </div>
+
+                            <!-- Door 10 -->
+                            <div onclick="triggerDoorPhoto(9)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="6" y="8" width="88" height="68" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+                                        <rect x="16" y="16" width="68" height="60" fill="#1e293b"/>
+                                        <rect x="20" y="20" width="60" height="12" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+                                        <rect x="20" y="33" width="60" height="12" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+                                        <rect x="20" y="46" width="60" height="13" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+                                        <rect x="20" y="60" width="60" height="15" class="theme-text-primary" fill="currentColor" opacity="0.88" stroke="#0f172a" stroke-width="1"/>
+                                        <rect x="26" y="36" width="14" height="5" rx="1" fill="#bae6fd"/>
+                                        <rect x="43" y="36" width="14" height="5" rx="1" fill="#bae6fd"/>
+                                        <rect x="60" y="36" width="14" height="5" rx="1" fill="#bae6fd"/>
+                                        <rect x="10" y="54" width="4" height="22" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.8"/>
+                                        <rect x="86" y="54" width="4" height="22" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.8"/>
+                                        <circle cx="50" cy="12" r="2.5" fill="#f59e0b"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب مصانع ومستودعات" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب مصانع ومستودعات</div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: 5 More Glass, Iron & Automatic Door Varieties -->
+                        <div class="grid grid-cols-5 gap-2 mt-1.5">
+                            <!-- Door 11 -->
+                            <div onclick="triggerDoorPhoto(10)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="12" y="8" width="76" height="9" rx="2" fill="#0f172a"/>
+                                        <line x1="28" y1="17" x2="38" y2="25" stroke="#475569" stroke-width="2"/>
+                                        <line x1="72" y1="17" x2="62" y2="25" stroke="#475569" stroke-width="2"/>
+                                        <rect x="14" y="17" width="72" height="59" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+                                        <rect x="17" y="20" width="32" height="54" fill="#bae6fd" stroke="#1e293b" stroke-width="1.8"/>
+                                        <rect x="51" y="20" width="32" height="54" fill="#bae6fd" stroke="#1e293b" stroke-width="1.8"/>
+                                        <rect x="17" y="45" width="32" height="5" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="51" y="45" width="32" height="5" class="theme-text-primary" fill="currentColor"/>
+                                        <path d="M19 67C28 60 39 60 47 67" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+                                        <path d="M53 67C61 60 72 60 81 67" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+                                        <line x1="6" y1="76" x2="94" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب مفصلية أوتوماتيكية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب مفصلية أوتوماتيكية</div>
+                            </div>
+
+                            <!-- Door 12 -->
+                            <div onclick="triggerDoorPhoto(11)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="6" y="7" width="88" height="9" rx="2" fill="#1e293b"/>
+                                        <circle cx="50" cy="11.5" r="2" class="theme-text-primary" fill="currentColor"/>
+                                        <rect x="8" y="16" width="84" height="60" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                                        <rect x="10" y="18" width="22" height="56" fill="#e0f2fe" stroke="#475569" stroke-width="1.2"/>
+                                        <rect x="28" y="18" width="24" height="56" fill="#7dd3fc" opacity="0.85" stroke="#1e293b" stroke-width="1.5"/>
+                                        <rect x="48" y="18" width="24" height="56" fill="#38bdf8" opacity="0.7" stroke="#0f172a" stroke-width="1.5"/>
+                                        <path d="M56 32L67 44M34 32L45 44" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                                        <path d="M52 54H36M36 54L40 50M36 54L40 58" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب سحاب تلسكوبية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب زجاج تلسكوبية</div>
+                            </div>
+
+                            <!-- Door 13 -->
+                            <div onclick="triggerDoorPhoto(12)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="8" y="10" width="84" height="66" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+                                        <rect x="8" y="10" width="26" height="66" fill="#bae6fd" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="66" y="10" width="26" height="66" fill="#bae6fd" stroke="#334155" stroke-width="1.5"/>
+                                        <rect x="9" y="38" width="82" height="12" fill="#ffffff" opacity="0.55"/>
+                                        <rect x="34" y="12" width="32" height="64" fill="#7dd3fc" opacity="0.6" stroke="#0f172a" stroke-width="1.8"/>
+                                        <rect x="60" y="34" width="3" height="22" rx="1.2" class="theme-text-primary" fill="currentColor"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="قواطع وأبواب زجاجية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">قواطع وأبواب زجاجية</div>
+                            </div>
+
+                            <!-- Door 14 -->
+                            <div onclick="triggerDoorPhoto(13)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="6" y="12" width="10" height="64" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                        <rect x="84" y="12" width="10" height="64" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                        <rect x="16" y="18" width="68" height="58" fill="#0f172a"/>
+                                        <rect x="19" y="21" width="44" height="5" fill="#475569"/>
+                                        <rect x="19" y="28" width="44" height="5" fill="#334155"/>
+                                        <rect x="19" y="35" width="44" height="5" fill="#475569"/>
+                                        <rect x="19" y="42" width="44" height="5" fill="#334155"/>
+                                        <rect x="19" y="49" width="44" height="5" fill="#475569"/>
+                                        <rect x="19" y="56" width="44" height="5" fill="#334155"/>
+                                        <rect x="19" y="63" width="44" height="10" fill="#1e293b"/>
+                                        <rect x="66" y="21" width="15" height="52" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                                        <rect x="68" y="38" width="2.5" height="16" rx="1" class="theme-text-primary" fill="currentColor"/>
+                                        <line x1="4" y1="76" x2="96" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="بوابات حديد شرائح مودرن" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">بوابات حديد شرائح مودرن</div>
+                            </div>
+
+                            <!-- Door 15 -->
+                            <div onclick="triggerDoorPhoto(14)" class="door-card cursor-pointer border-2 border-slate-400 rounded-lg overflow-hidden bg-white shadow-sm flex flex-col">
+                                <div class="h-16 bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
+                                    <svg class="door-svg w-full h-full" viewBox="0 0 100 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="14" y="6" width="72" height="12" rx="2" fill="#0f172a"/>
+                                        <rect x="16" y="18" width="6" height="58" fill="#334155"/>
+                                        <rect x="78" y="18" width="6" height="58" fill="#334155"/>
+                                        <rect x="22" y="18" width="56" height="58" class="theme-text-primary" fill="currentColor" opacity="0.88"/>
+                                        <rect x="22" y="34" width="56" height="15" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.2"/>
+                                        <line x1="40" y1="34" x2="40" y2="49" stroke="#475569" stroke-width="1"/>
+                                        <line x1="60" y1="34" x2="60" y2="49" stroke="#475569" stroke-width="1"/>
+                                        <rect x="22" y="71" width="56" height="5" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+                                        <line x1="8" y1="76" x2="92" y2="76" stroke="#334155" stroke-width="2"/>
+                                    </svg>
+                                    <img src="" alt="أبواب سريعة أوتوماتيكية" class="door-img hidden w-full h-full object-cover rounded">
+                                </div>
+                                <div class="theme-bg-dark text-white text-[9px] font-black text-center py-0.5 px-1">أبواب سريعة أوتوماتيكية</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services & Solutions Card -->
+                    <div class="border-2 border-slate-400 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="theme-bg-dark text-white px-4 py-1.5 text-xs font-black flex justify-between items-center">
+                            <span><i class="fa-solid fa-gears theme-text-primary ml-1.5"></i> خدماتنا ومنتجاتنا تشمل</span>
+                            <span class="font-sans text-[10.5px]">Our Services &amp; Products</span>
+                        </div>
+                        <div class="p-2.5">
+                            <div contenteditable="true" class="editable-field grid grid-cols-2 gap-x-6 gap-y-1 text-[10.5px] font-black text-black">
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>الأبواب الأوتوماتيكية المنزلقة (Sliding Doors).</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>الأبواب الأوتوماتيكية المفصلية (Swing Doors).</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>أبواب السحاب الزجاجية والأبواب السيكوريت.</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>الأبواب الزجاجية الثابتة والمتحركة.</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>الأبواب الدوارة الأوتوماتيكية (Revolving Doors).</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>أبواب الجراجات الأوتوماتيكية.</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>أبواب الرول الشتر (Roller Shutters).</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>الأبواب الحديدية بجميع أنواعها وتصاميمها.</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>أبواب المصانع والمستودعات والأبواب المقاومة للحريق.</span></div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full theme-bg-primary shrink-0"></span><span>أبواب المداخل الرئيسية وأنظمة التحكم بالدخول وملحقاتها.</span></div>
+                            </div>
+                            <div contenteditable="true" class="editable-field mt-1.5 pt-1.5 border-t border-dashed border-slate-300 text-[10.5px] font-black theme-text-primary flex items-center gap-2">
+                                <i class="fa-solid fa-wrench text-xs"></i>
+                                <span>كما نقدم خدمات الصيانة والإصلاح وتحديث أنظمة الأبواب مع توفير قطع الغيار والمحركات والإكسسوارات اللازمة.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Why Choose Folco -->
+                    <div class="border-2 border-slate-400 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="theme-bg-primary text-white px-4 py-1 text-xs font-black flex justify-between items-center">
+                            <span><i class="fa-solid fa-star ml-1.5"></i> ليش تختار فولكو؟</span>
+                            <span class="font-sans text-[10.5px]">Why Choose Folco?</span>
+                        </div>
+                        <div class="p-2 bg-slate-50/70">
+                            <div contenteditable="true" class="editable-field grid grid-cols-3 gap-1.5 text-[10px] font-black text-black">
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-tags theme-text-primary text-xs shrink-0"></i>
+                                    <span>أسعار تنافسية تناسب مختلف الميزانيات</span>
+                                </div>
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-gem theme-text-primary text-xs shrink-0"></i>
+                                    <span>خامات عالية الجودة ومواصفات موثوقة</span>
+                                </div>
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-screwdriver-wrench theme-text-primary text-xs shrink-0"></i>
+                                    <span>تنفيذ احترافي ودقة في التركيب</span>
+                                </div>
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-microchip theme-text-primary text-xs shrink-0"></i>
+                                    <span>أحدث المحركات وأنظمة التشغيل</span>
+                                </div>
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-clock theme-text-primary text-xs shrink-0"></i>
+                                    <span>الالتزام بالجودة والمواعيد</span>
+                                </div>
+                                <div class="bg-white border border-slate-400 rounded-lg px-2 py-1.5 flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-shield-halved theme-text-primary text-xs shrink-0"></i>
+                                    <span>ضمان على الأعمال وفق الشروط المتفق عليها</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Goal & Slogan Banner -->
+                    <div class="theme-bg-soft border-2 theme-border-soft rounded-xl px-4 py-1.5 text-center space-y-0.5 shadow-sm">
+                        <p contenteditable="true" class="editable-field text-[10.5px] font-black text-black">
+                            هدفنا أن نكون خياركم الأول في عالم الأبواب، ونقدم لكم حلولاً تجمع بين الأمان والمتانة والتصميم العصري.
+                        </p>
+                        <p contenteditable="true" class="editable-field crisp-text text-xs font-black theme-text-primary">
+                            فولكو.. جودة تثق فيها، وأسعار تناسبك، وخدمة تستاهلها.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Page 2 Footer -->
+                <div class="mt-auto pt-2">
+                    <div class="theme-bg-dark text-white rounded-lg px-4 py-2 text-[11px] font-black flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full theme-bg-primary inline-block"></span>
+                            <span contenteditable="true" class="editable-field">شركة فولكو - المملكة العربية السعودية</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 font-mono text-[12.5px]" dir="ltr">
+                            <i class="fa-solid fa-phone theme-text-primary text-[10px]"></i>
+                            <span contenteditable="true" class="editable-field">504991022</span>
+                            <span>-</span>
+                            <span contenteditable="true" class="editable-field">557918658</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 font-mono text-[12px]" dir="ltr">
+                            <i class="fa-solid fa-envelope theme-text-primary text-[10px]"></i>
+                            <span contenteditable="true" class="editable-field">info@folco.sa</span>
+                        </div>
+                        <div class="text-[10.5px] text-slate-200 font-bold">صفحة 2 من 2</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const DRIVE_APPS_SCRIPT_URL = "";
+
+        const colorThemes = [
+            { name: "أحمر ملكي", primary: "#be123c", dark: "#0f172a", soft: "#fff1f2", border: "#fecdd3" },
+            { name: "أزرق احترافي", primary: "#1d4ed8", dark: "#0f172a", soft: "#eff6ff", border: "#bfdbfe" },
+            { name: "أخضر زمردي", primary: "#047857", dark: "#064e3b", soft: "#ecfdf5", border: "#a7f3d0" },
+            { name: "ذهبي فاخر", primary: "#b45309", dark: "#18181b", soft: "#fffbeb", border: "#fde68a" },
+            { name: "بنفسجي عصري", primary: "#6d28d9", dark: "#1e1b4b", soft: "#f5f3ff", border: "#ddd6fe" },
+            { name: "فيروزي حديث", primary: "#0f766e", dark: "#134e4a", soft: "#f0fdfa", border: "#99f6e4" },
+            { name: "سماوي وكحلي", primary: "#0284c7", dark: "#0c4a6e", soft: "#f0f9ff", border: "#bae6fd" },
+            { name: "برتقالي هندسي", primary: "#c2410c", dark: "#1e293b", soft: "#fff7ed", border: "#fed7aa" },
+            { name: "رمادي تنفيذي", primary: "#334155", dark: "#09090b", soft: "#f8fafc", border: "#cbd5e1" }
+        ];
+
+        let activeThemeIndex = 0;
+        let selectedDoorCardIndex = -1;
+
+        function formatMoney(num) {
+            const n = parseFloat(num) || 0;
+            return n.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatNumberWithCommas(num) {
+            const n = parseFloat(num) || 0;
+            return n.toLocaleString('en-US', {
+                maximumFractionDigits: 10
+            });
+        }
+
+        function parseRawNumber(val) {
+            if (typeof val === 'number') return val;
+            return parseFloat(String(val || '').replace(/,/g, '')) || 0;
+        }
+
+        function renderColorSwatches() {
+            const container = document.getElementById('color-swatches');
+            container.innerHTML = '';
+            colorThemes.forEach((theme, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = theme.name;
+                btn.className = `color-swatch w-5 h-5 rounded-full cursor-pointer ${idx === activeThemeIndex ? 'active' : ''}`;
+                btn.style.backgroundColor = theme.primary;
+                btn.onclick = () => {
+                    activeThemeIndex = idx;
+                    document.getElementById('custom-color-picker').value = theme.primary;
+                    applyTheme(theme.primary, theme.dark, theme.soft, theme.border);
+                    renderColorSwatches();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const num = parseInt(clean, 16);
+            return {
+                r: (num >> 16) & 255,
+                g: (num >> 8) & 255,
+                b: num & 255
+            };
+        }
+
+        function mixWithWhite(hex, factor) {
+            const { r, g, b } = hexToRgb(hex);
+            const nr = Math.round(r + (255 - r) * factor);
+            const ng = Math.round(g + (255 - g) * factor);
+            const nb = Math.round(b + (255 - b) * factor);
+            return `rgb(${nr}, ${ng}, ${nb})`;
+        }
+
+        function darkenHex(hex, factor) {
+            const { r, g, b } = hexToRgb(hex);
+            const nr = Math.max(0, Math.round(r * (1 - factor)));
+            const ng = Math.max(0, Math.round(g * (1 - factor)));
+            const nb = Math.max(0, Math.round(b * (1 - factor)));
+            return `rgb(${nr}, ${ng}, ${nb})`;
+        }
+
+        function applyCustomColor(hex) {
+            activeThemeIndex = -1;
+            renderColorSwatches();
+            const soft = mixWithWhite(hex, 0.91);
+            const border = mixWithWhite(hex, 0.72);
+            applyTheme(hex, '#0f172a', soft, border);
+        }
+
+        function applyTheme(primary, dark, soft, border) {
+            const darkHover = primary.startsWith('#') ? darkenHex(primary, 0.15) : primary;
+            const styleEl = document.getElementById('dynamic-theme-style');
+            styleEl.textContent = `
+                .theme-bg-primary { background-color: ${primary} !important; }
+                .theme-bg-primary-hover:hover { background-color: ${darkHover} !important; }
+                .theme-bg-dark { background-color: ${dark} !important; }
+                .theme-bg-soft { background-color: ${soft} !important; }
+                .theme-text-primary { color: ${primary} !important; }
+                .theme-border-primary { border-color: ${primary} !important; }
+                .theme-border-soft { border-color: ${border} !important; }
+                .theme-border-dark { border-color: ${dark} !important; }
+            `;
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.querySelectorAll('.company-logo-img').forEach(img => {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                });
+                document.querySelectorAll('.company-default-svg').forEach(svg => {
+                    svg.classList.add('hidden');
+                });
+                document.getElementById('remove-logo-btn').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogo() {
+            document.querySelectorAll('.company-logo-img').forEach(img => {
+                img.src = '';
+                img.classList.add('hidden');
+            });
+            document.querySelectorAll('.company-default-svg').forEach(svg => {
+                svg.classList.remove('hidden');
+            });
+            document.getElementById('remove-logo-btn').classList.add('hidden');
+            document.getElementById('logo-upload-input').value = '';
+        }
+
+        function triggerDoorPhoto(index) {
+            selectedDoorCardIndex = index;
+            document.getElementById('door-photo-input').click();
+        }
+
+        function handleDoorPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file || selectedDoorCardIndex < 0) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const cards = document.querySelectorAll('.door-card');
+                const card = cards[selectedDoorCardIndex];
+                if (!card) return;
+                const svg = card.querySelector('.door-svg');
+                const img = card.querySelector('.door-img');
+                if (img && svg) {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    svg.classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        let items = [
+            { desc: "باب طوارئ معتمد - توريد فقط", qty: 1, width: "2.09", height: "2", price: 1650 },
+            { desc: "باب حديد مفصلي مفرد", qty: 2, width: "1.00", height: "2.10", price: 1200 },
+            { desc: "محرك باب رولينج شتر كهربائي", qty: 1, width: "", height: "", price: 2100 }
+        ];
+
+        function renderItems() {
+            const tbody = document.getElementById('items-tbody');
+            tbody.innerHTML = '';
+
+            let subtotal = 0;
+            let totalVat = 0;
+
+            items.forEach((item, index) => {
+                const qty = parseRawNumber(item.qty);
+                const price = parseRawNumber(item.price);
+                const taxable = qty * price;
+                const vat = taxable * 0.15;
+                const total = taxable + vat;
+
+                subtotal += taxable;
+                totalVat += vat;
+
+                const tr = document.createElement('tr');
+                tr.className = "even:bg-slate-50/70 hover:bg-slate-100/70 transition";
+                tr.innerHTML = `
+                    <td class="py-2 px-1.5 border-l border-slate-300 text-center font-black text-black font-mono">${index + 1}</td>
+                    <td class="py-2 px-2 border-l border-slate-300">
+                        <div contenteditable="true" oninput="updateTextField(${index}, 'desc', this.innerText)" class="editable-field crisp-text font-black text-black leading-snug">${escapeHtml(item.desc)}</div>
+                    </td>
+                    <td class="py-2 px-1.5 border-l border-slate-300 text-center">
+                        <input type="text" inputmode="numeric" value="${formatNumberWithCommas(qty)}" onfocus="this.value = items[${index}].qty" onblur="this.value = formatNumberWithCommas(items[${index}].qty)" oninput="updateNumericField(${index}, 'qty', this.value)" class="screen-only-input clean-input editable-field text-center font-black text-black font-mono text-[13px]">
+                        <span class="pdf-only-span font-black text-black font-mono text-[13px]">${formatNumberWithCommas(qty)}</span>
+                    </td>
+                    <td class="py-2 px-1.5 border-l border-slate-300 text-center">
+                        <div class="flex items-center justify-center gap-0.5 whitespace-nowrap text-[10.5px] font-black text-black" dir="ltr">
+                            <span>Width</span>
+                            <input type="text" value="${escapeAttr(item.width)}" placeholder="0.00" oninput="updateSizeDim(${index}, 'width', this.value)" class="screen-only-input w-10 border border-slate-400 rounded bg-slate-50 text-center font-mono text-[11.5px] font-black text-black py-0.5 px-0.5 outline-none focus:border-slate-900 focus:bg-white">
+                            <span id="row-width-${index}" class="pdf-only-span font-mono text-[11.5px] font-black text-black">${escapeHtml(item.width)}</span>
+                            <span>×</span>
+                            <input type="text" value="${escapeAttr(item.height)}" placeholder="0.00" oninput="updateSizeDim(${index}, 'height', this.value)" class="screen-only-input w-10 border border-slate-400 rounded bg-slate-50 text-center font-mono text-[11.5px] font-black text-black py-0.5 px-0.5 outline-none focus:border-slate-900 focus:bg-white">
+                            <span id="row-height-${index}" class="pdf-only-span font-mono text-[11.5px] font-black text-black">${escapeHtml(item.height)}</span>
+                            <span>Height</span>
+                        </div>
+                    </td>
+                    <td class="py-2 px-1.5 border-l border-slate-300 text-center">
+                        <input type="text" inputmode="decimal" value="${formatNumberWithCommas(price)}" onfocus="this.value = items[${index}].price" onblur="this.value = formatNumberWithCommas(items[${index}].price)" oninput="updateNumericField(${index}, 'price', this.value)" class="screen-only-input clean-input editable-field text-center font-black font-mono text-black text-[13px]">
+                        <span class="pdf-only-span font-black font-mono text-black text-[13px]">${formatMoney(price)}</span>
+                    </td>
+                    <td id="row-taxable-${index}" class="py-2 px-1.5 border-l border-slate-300 text-center font-mono font-black text-black text-[13px]">${formatMoney(taxable)}</td>
+                    <td id="row-vat-${index}" class="py-2 px-1.5 border-l border-slate-300 text-center font-mono font-black theme-text-primary theme-bg-soft text-[13px]">${formatMoney(vat)}</td>
+                    <td id="row-total-${index}" class="py-2 px-1.5 text-center font-mono font-black text-black text-[13px]">${formatMoney(total)}</td>
+                    <td class="py-2 px-1 border-r border-slate-300 text-center no-print action-col">
+                        <button onclick="removeRow(${index})" class="text-rose-600 hover:text-rose-800 p-1 transition" title="حذف البند">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateSummaryTotals(subtotal, totalVat);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function updateTextField(index, field, value) {
+            items[index][field] = value;
+        }
+
+        function updateSizeDim(index, field, value) {
+            items[index][field] = value;
+            const mirror = document.getElementById(`row-${field}-${index}`);
+            if (mirror) mirror.innerText = value;
+        }
+
+        function updateNumericField(index, field, value) {
+            items[index][field] = parseRawNumber(value);
+
+            const qty = parseRawNumber(items[index].qty);
+            const price = parseRawNumber(items[index].price);
+            const taxable = qty * price;
+            const vat = taxable * 0.15;
+            const total = taxable + vat;
+
+            document.getElementById(`row-taxable-${index}`).innerText = formatMoney(taxable);
+            document.getElementById(`row-vat-${index}`).innerText = formatMoney(vat);
+            document.getElementById(`row-total-${index}`).innerText = formatMoney(total);
+
+            const row = document.getElementById(`row-taxable-${index}`).parentElement;
+            const spans = row.querySelectorAll('td:nth-child(3) .pdf-only-span, td:nth-child(5) .pdf-only-span');
+            if (spans[0]) spans[0].innerText = formatNumberWithCommas(qty);
+            if (spans[1]) spans[1].innerText = formatMoney(price);
+
+            recalculateAllTotals();
+        }
+
+        function recalculateAllTotals() {
+            let subtotal = 0;
+            let totalVat = 0;
+            items.forEach(item => {
+                const taxable = parseRawNumber(item.qty) * parseRawNumber(item.price);
+                subtotal += taxable;
+                totalVat += taxable * 0.15;
+            });
+            updateSummaryTotals(subtotal, totalVat);
+        }
+
+        function updateSummaryTotals(subtotal, totalVat) {
+            const grandTotal = subtotal + totalVat;
+            document.getElementById('subtotal-val').innerText = formatMoney(subtotal);
+            document.getElementById('vat-val').innerText = formatMoney(totalVat);
+            document.getElementById('grand-total-val').innerText = formatMoney(grandTotal);
+        }
+
+        function addNewRow() {
+            items.push({ desc: "بند جديد", qty: 1, width: "", height: "", price: 0 });
+            renderItems();
+        }
+
+        function removeRow(index) {
+            if (items.length > 1) {
+                items.splice(index, 1);
+                renderItems();
+            } else {
+                alert("يجب أن يحتوي العرض على بند واحد على الأقل.");
+            }
+        }
+
+        function syncDateMirror() {
+            const val = document.getElementById('quote-date').value;
+            document.getElementById('quote-date-mirror').innerText = val;
+        }
+
+        window.addEventListener('load', () => {
+            const dateInput = document.getElementById('quote-date');
+            dateInput.valueAsDate = new Date();
+            syncDateMirror();
+            renderColorSwatches();
+            renderItems();
+        });
+
+        function printQuotation() {
+            if (document.activeElement) document.activeElement.blur();
+            syncDateMirror();
+            window.print();
+        }
+
+        async function uploadToGoogleDrive(filename, pdfDoc) {
+            if (!DRIVE_APPS_SCRIPT_URL) return;
+            try {
+                const dataUri = pdfDoc.output('datauristring');
+                const base64 = dataUri.split(',')[1];
+                await fetch(DRIVE_APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        filename: filename,
+                        pdfBase64: base64
+                    })
+                });
+            } catch (e) {
+                console.error("Drive upload failed:", e);
+            }
+        }
+
+        async function captureSinglePage(pageId) {
+            const sourceEl = document.getElementById(pageId);
+            const stage = document.createElement('div');
+            stage.setAttribute('dir', 'rtl');
+            stage.style.cssText = 'position: fixed; top: 0; left: 0; width: 210mm; background: #ffffff; z-index: 99999; margin: 0; padding: 0;';
+
+            const clonedPage = sourceEl.cloneNode(true);
+            clonedPage.classList.add('pdf-export-mode');
+            clonedPage.style.margin = '0';
+            clonedPage.style.boxShadow = 'none';
+            clonedPage.style.border = 'none';
+
+            stage.appendChild(clonedPage);
+            document.body.appendChild(stage);
+
+            try {
+                return await html2canvas(clonedPage, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: 1200
+                });
+            } finally {
+                document.body.removeChild(stage);
+            }
+        }
+
+        async function exportToPDF() {
+            const btn = document.getElementById('pdf-btn');
+            const btnText = document.getElementById('pdf-btn-text');
+            const quoteNum = document.getElementById('quote-number').innerText.trim() || 'QTE';
+            const filename = `عرض_سعر_فولكو_${quoteNum}.pdf`;
+            const prevScrollY = window.scrollY;
+
+            if (document.activeElement) document.activeElement.blur();
+
+            btn.disabled = true;
+            btnText.innerText = "جاري تجهيز صفحتي PDF...";
+
+            syncDateMirror();
+
+            try {
+                if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+                    alert("لم تكتمل مكتبة تصدير PDF (تأكد من الاتصال بالإنترنت). سيتم فتح نافذة الطباعة لحفظ الملف كـ PDF.");
+                    window.print();
+                    return;
+                }
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const allImgs = document.querySelectorAll('.company-logo-img, .door-img');
+                for (const img of allImgs) {
+                    if (!img.classList.contains('hidden') && img.decode) {
+                        try { await img.decode(); } catch (_) {}
+                    }
+                }
+
+                window.scrollTo(0, 0);
+
+                const canvas1 = await captureSinglePage('page-1');
+                const canvas2 = await captureSinglePage('page-2');
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+
+                const addCanvasPage = (canvas, isFirstPage) => {
+                    if (!isFirstPage) {
+                        pdf.addPage('a4', 'portrait');
+                    }
+                    const imgData = canvas.toDataURL('image/jpeg', 0.97);
+                    const ratio = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
+                    const renderWidth = canvas.width * ratio;
+                    const renderHeight = canvas.height * ratio;
+                    const offsetX = (pdfWidth - renderWidth) / 2;
+                    pdf.addImage(imgData, 'JPEG', offsetX, 0, renderWidth, renderHeight);
+                };
+
+                addCanvasPage(canvas1, true);
+                addCanvasPage(canvas2, false);
+
+                const pdfBlob = pdf.output('blob');
+                const blobUrl = URL.createObjectURL(pdfBlob);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = blobUrl;
+                downloadLink.download = filename;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+                await uploadToGoogleDrive(filename, pdf);
+
+            } catch (err) {
+                console.error("PDF export error:", err);
+                alert("تعذر التنزيل المباشر في هذا المتصفح، سيتم فتح نافذة الطباعة لاختيار (حفظ بتنسيق PDF).");
+                window.print();
+            } finally {
+                window.scrollTo(0, prevScrollY);
+                btn.disabled = false;
+                btnText.innerText = "حفظ / تحميل PDF";
+            }
+        }
+    </script>
+</body>
+</html>
